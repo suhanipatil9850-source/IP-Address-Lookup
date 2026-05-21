@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP Address Lookup</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fb; color: #1e293b; margin: 0; padding: 0; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+    .card { background: white; border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12); width: min(560px, 100%); padding: 28px; }
+    h1 { margin-top: 0; }
+    label { display: block; margin-bottom: 12px; font-weight: 600; }
+    input { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
+    button { margin-top: 16px; width: 100%; padding: 14px; border: none; border-radius: 10px; background: #0f172a; color: white; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #111827; }
+    .result { margin-top: 24px; padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .label { font-weight: 700; color: #334155; }
+    .value { margin: 4px 0 14px; }
+    .error { color: #b91c1c; }
+    .footer { margin-top: 24px; font-size: 0.9rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>IP Address Lookup</h1>
+    <p>Enter an IP address below, then click Lookup. Leave blank to lookup your current public IP.</p>
+
+    <label for="ip-input">IP address</label>
+    <input id="ip-input" type="text" placeholder="e.g. 8.8.8.8" />
+    <button id="lookup-btn">Lookup IP</button>
+
+    <div id="message" class="error"></div>
+    <div id="result" class="result" hidden>
+      <div><span class="label">IP:</span> <span id="ip"></span></div>
+      <div><span class="label">Country:</span> <span id="country"></span></div>
+      <div><span class="label">Region:</span> <span id="region"></span></div>
+      <div><span class="label">City:</span> <span id="city"></span></div>
+      <div><span class="label">ISP:</span> <span id="isp"></span></div>
+      <div><span class="label">Timezone:</span> <span id="timezone"></span></div>
+    </div>
+
+    <div class="footer">Powered by <a href="http://ip-api.com" target="_blank" rel="noreferrer">ip-api.com</a></div>
+  </main>
+
+  <script>
+    const lookupBtn = document.getElementById('lookup-btn');
+    const ipInput = document.getElementById('ip-input');
+    const message = document.getElementById('message');
+    const result = document.getElementById('result');
+    const fields = {
+      ip: document.getElementById('ip'),
+      country: document.getElementById('country'),
+      region: document.getElementById('region'),
+      city: document.getElementById('city'),
+      isp: document.getElementById('isp'),
+      timezone: document.getElementById('timezone'),
+    };
+
+    async function lookupIp() {
+      message.textContent = '';
+      result.hidden = true;
+
+      const ip = ipInput.value.trim();
+      const url = `https://ip-api.com/json/${encodeURIComponent(ip)}`;
+
+      lookupBtn.textContent = 'Looking up...';
+      lookupBtn.disabled = true;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.status === 'success') {
+          fields.ip.textContent = data.query || 'N/A';
+          fields.country.textContent = data.country || 'N/A';
+          fields.region.textContent = data.regionName || 'N/A';
+          fields.city.textContent = data.city || 'N/A';
+          fields.isp.textContent = data.isp || 'N/A';
+          fields.timezone.textContent = data.timezone || 'N/A';
+          result.hidden = false;
+        } else {
+          message.textContent = '❌ Invalid IP address or lookup failed. Please try again.';
+        }
+      } catch (err) {
+        message.textContent = '❌ Network error loading IP details. Please check your connection.';
+        console.error(err);
+      } finally {
+        lookupBtn.textContent = 'Lookup IP';
+        lookupBtn.disabled = false;
+      }
+    }
+
+    lookupBtn.addEventListener('click', lookupIp);
+    ipInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        lookupIp();
+      }
+    });
+  </script>
+</body>
+</html>
